@@ -9,7 +9,12 @@ fi
 
 PY_VERSION="${PY_VERSION:-3.10}"
 uv python install "${PY_VERSION}"
-uv venv --python "${PY_VERSION}" .venv
+
+if [ ! -d ".venv" ]; then
+  uv venv --python "${PY_VERSION}" .venv
+else
+  echo "Using existing virtualenv at .venv"
+fi
 
 source .venv/bin/activate
 UV_PYTHON="$(python -c 'import sys; print(sys.executable)')"
