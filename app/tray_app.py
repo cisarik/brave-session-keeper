@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 # Slovenské komentáre — tray UI
 
-import os, threading, platform, subprocess
+import os, threading, platform, subprocess, sys
 import pystray
 from pystray import MenuItem as Item, Menu
 from PIL import Image
@@ -55,6 +55,13 @@ def action_launch_brave(icon, item):
     except Exception as e:
         notify("notify.error.title", "notify.launch_failed.body", error=str(e))
         log("error", "launch_brave failed", error=str(e))
+
+def action_open_settings(icon, item):
+    try:
+        subprocess.Popen([sys.executable, "-m", "app.settings_window"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except Exception as e:
+        notify("notify.error.title", "notify.settings_open_failed.body", error=str(e))
+        log("error", "open_settings failed", error=str(e))
 
 def _quick_save_worker(path):
     try:
@@ -140,6 +147,7 @@ def run_tray():
     log("info", "tray.start")
     log_platform_info()
     menu = Menu(
+        Item(t("menu.open_settings"), action_open_settings),
         Item(t("menu.show_version"), action_show_version),
         Item(t("menu.launch_brave"), action_launch_brave),
         Item(t("menu.quick_save"), action_quick_save),

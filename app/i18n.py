@@ -9,6 +9,11 @@ DEFAULT_LANGUAGE = "en"
 LANG_STRINGS: Dict[str, Dict[str, str]] = {
     "en": {
         "app.title": "Brave Session Keeper",
+        "language.native": "English",
+        "menu.open_settings": "Brave Session Keeper",
+        "tab.language": "Language",
+        "tab.general": "General",
+        "tab.about": "About",
         "menu.show_version": "Show Version Info",
         "menu.launch_brave": "Launch Brave with CDP",
         "menu.quick_save": "Quick Save (default)",
@@ -17,6 +22,7 @@ LANG_STRINGS: Dict[str, Dict[str, str]] = {
         "menu.restore": "Restore Session…",
         "menu.open_log": "Open Log File",
         "menu.quit": "Quit",
+        "notify.settings_open_failed.body": "Could not open settings window: {error}",
         "notify.info.title": "Brave Session Keeper",
         "notify.error.title": "Error",
         "notify.platform_info.body": "Platform info logged.",
@@ -32,9 +38,44 @@ LANG_STRINGS: Dict[str, Dict[str, str]] = {
         "notify.interactive_save_unavailable.body": "Interactive Save is currently macOS-only – falling back to Quick Save.",
         "notify.interactive_restore_unavailable.body": "Interactive Restore is currently macOS-only – falling back to Quick Restore.",
         "notify.language_change.body": "Language set to {language}.",
+        "window.settings.title": "Brave Session Keeper",
+        "settings.theme.dark": "Dark",
+        "settings.theme.light": "Light",
+        "settings.language.heading": "Language Preferences",
+        "settings.language.select": "Interface language",
+        "settings.language.match_system": "Match system language",
+        "settings.language.preview": "Menu preview",
+        "settings.language.restart_hint": "Changes apply to new tray sessions.",
+        "settings.language.save": "Save language",
+        "settings.general.heading": "Core Settings",
+        "settings.general.cdp_host": "CDP host",
+        "settings.general.cdp_port": "CDP port",
+        "settings.general.attach": "Attach micro-sleep (ms)",
+        "settings.general.retries": "Max retries",
+        "settings.general.timeout": "RPC timeout (s)",
+        "settings.general.offscreen": "Off-screen staging",
+        "settings.general.sessions_dir": "Sessions directory",
+        "settings.general.log_file": "Log file",
+        "settings.general.notifications": "Show completion notifications",
+        "settings.general.no_flash": "No-flicker restore",
+        "settings.general.save": "Save settings",
+        "settings.about.heading": "About Brave Session Keeper",
+        "settings.about.mission": "Mission",
+        "settings.about.features": "Key Features",
+        "settings.about.limitations": "Limitations",
+        "settings.about.troubleshooting": "Troubleshooting",
+        "settings.about.license": "License",
+        "settings.about.close": "Close",
+        "settings.general.saved": "Settings saved.",
+        "settings.general.not_implemented": "Saving preferences is coming soon.",
     },
     "sk": {
         "app.title": "Brave Session Keeper",
+        "language.native": "Slovenčina",
+        "menu.open_settings": "Brave Session Keeper",
+        "tab.language": "Jazyk",
+        "tab.general": "Všeobecné",
+        "tab.about": "O aplikácii",
         "menu.show_version": "Zobraziť info o verzii",
         "menu.launch_brave": "Spustiť Brave s CDP",
         "menu.quick_save": "Rýchle uloženie (default)",
@@ -43,6 +84,7 @@ LANG_STRINGS: Dict[str, Dict[str, str]] = {
         "menu.restore": "Obnoviť session…",
         "menu.open_log": "Otvoriť log súbor",
         "menu.quit": "Ukončiť",
+        "notify.settings_open_failed.body": "Nedá sa otvoriť okno nastavení: {error}",
         "notify.info.title": "Brave Session Keeper",
         "notify.error.title": "Chyba",
         "notify.platform_info.body": "Info o platforme zapísané v logu.",
@@ -58,6 +100,36 @@ LANG_STRINGS: Dict[str, Dict[str, str]] = {
         "notify.interactive_save_unavailable.body": "Interaktívne uloženie je aktuálne iba na macOS – použijem Rýchle uloženie.",
         "notify.interactive_restore_unavailable.body": "Interaktívna obnova je aktuálne iba na macOS – použijem Rýchlu obnovu.",
         "notify.language_change.body": "Jazyk nastavený na {language}.",
+        "window.settings.title": "Brave Session Keeper",
+        "settings.theme.dark": "Tmavá",
+        "settings.theme.light": "Svetlá",
+        "settings.language.heading": "Jazykové nastavenia",
+        "settings.language.select": "Jazyk rozhrania",
+        "settings.language.match_system": "Použiť jazyk systému",
+        "settings.language.preview": "Náhľad menu",
+        "settings.language.restart_hint": "Zmena sa prejaví pri ďalšom spustení tray aplikácie.",
+        "settings.language.save": "Uložiť jazyk",
+        "settings.general.heading": "Základné nastavenia",
+        "settings.general.cdp_host": "CDP host",
+        "settings.general.cdp_port": "CDP port",
+        "settings.general.attach": "Micro-sleep pri attach (ms)",
+        "settings.general.retries": "Max počet pokusov",
+        "settings.general.timeout": "RPC timeout (s)",
+        "settings.general.offscreen": "Off-screen staging",
+        "settings.general.sessions_dir": "Adresár sessions",
+        "settings.general.log_file": "Log súbor",
+        "settings.general.notifications": "Zobrazovať notifikácie po akciách",
+        "settings.general.no_flash": "Obnova bez prebliknutia",
+        "settings.general.save": "Uložiť nastavenia",
+        "settings.about.heading": "O projekte Brave Session Keeper",
+        "settings.about.mission": "Misia",
+        "settings.about.features": "Hlavné funkcie",
+        "settings.about.limitations": "Obmedzenia",
+        "settings.about.troubleshooting": "Riešenie problémov",
+        "settings.about.license": "Licencia",
+        "settings.about.close": "Zavrieť",
+        "settings.general.saved": "Nastavenia uložené.",
+        "settings.general.not_implemented": "Ukladanie ešte nie je dostupné.",
     },
 }
 
@@ -76,7 +148,12 @@ def available_languages() -> Iterable[str]:
 
 def get_language_label(code: str) -> str:
     """Vráti popis jazyka (napr. English)."""
-    return LANG_NAMES.get(code, code)
+    label = LANG_NAMES.get(code, code)
+    if code in LANG_STRINGS:
+        native = LANG_STRINGS[code].get("language.native")
+        if native and native.lower() != label.lower():
+            return f"{label} — {native}"
+    return label
 
 
 def get_current_language() -> str:

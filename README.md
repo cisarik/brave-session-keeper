@@ -60,6 +60,7 @@ Native session restore doesn’t reliably place windows back to their exact coor
    scripts\run_dev_windows.bat
    ```
 3. Use the tray menu:
+   - **Brave Session Keeper:** opens the Matrix Dark Forest settings window (Language, General, About).
    - **Show Version Info:** logs OS/Python info.
    - **Spustiť Brave s CDP:** convenience launcher.
    - **Quick Save (default):** saves to `~/BraveSessionKeeper/sessions/last.json`.

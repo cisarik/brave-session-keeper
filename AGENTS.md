@@ -22,6 +22,7 @@ app/
   os_helpers.py      # per-OS dialogs/notifications (macOS via osascript), open-file helper
   logger.py          # JSON-lines logger to ~/BraveSessionKeeper/logs/brave-keeper.log
   theme.py           # Matrix Dark Forest dizajn tokeny (dark/light)
+  settings_window.py # tkinter okno s tabmi Language/General/About, matrix téma
   tray_app.py        # tray UI (pystray): Launch CDP, Quick Save/Restore, Save/Restore (macOS), Open Log
 scripts/
   build_mac.sh       # PyInstaller app bundle (uv-provisioned Python, icon PNG→ICNS, LSUIElement to hide Dock)
