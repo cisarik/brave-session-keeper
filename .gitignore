@@ -1,0 +1,30 @@
+.venv/
+env/
+venv/
+
+# Python artefakty
+__pycache__/
+*.py[cod]
+*$py.class
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# Build výstupy
+build/
+dist/
+*.egg-info/
+.eggs/
+*.egg
+wheelhouse/
+
+# Logy
+*.log
+logs/
+
+# IDE a systémové súbory
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
