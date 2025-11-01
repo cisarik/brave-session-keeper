@@ -67,7 +67,7 @@ Native session restore doesn’t reliably place windows back to their exact coor
    - **Open Log File:** opens `~/BraveSessionKeeper/logs/brave-keeper.log`.
 
 ## Build
-- **macOS (bundle, hidden Dock icon):** `build_mac.sh` requires `uv` and will automatically download a framework-enabled Python if missing.
+- **macOS (bundle, hidden Dock icon):** `build_mac.sh` requires `uv` and will automatically download a framework-enabled Python if missing. The script also converts `app/icon.png` to `.icns` via `sips`/`iconutil` before running PyInstaller.
   ```bash
   ./scripts/build_mac.sh
   open "dist/Brave Session Keeper/Brave Session Keeper.app"

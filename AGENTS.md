@@ -22,7 +22,7 @@ app/
   logger.py          # JSON‑lines logger to ~/BraveSessionKeeper/logs/brave-keeper.log
   tray_app.py        # tray UI (pystray): Launch CDP, Quick Save/Restore, Save/Restore (macOS), Open Log
 scripts/
-  build_mac.sh       # PyInstaller app bundle (uv-provisioned Python, LSUIElement to hide Dock)
+  build_mac.sh       # PyInstaller app bundle (uv-provisioned Python, icon PNG→ICNS, LSUIElement to hide Dock)
   build_linux.sh     # PyInstaller GUI build
   build_windows.ps1  # PyInstaller EXE build
   run_dev_*.{sh,bat} # dev runners
