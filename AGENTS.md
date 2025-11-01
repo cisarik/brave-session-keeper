@@ -15,11 +15,13 @@ Primary platform: **macOS**. Linux/Windows supported for Quick Save/Restore (int
 
 ```
 app/
-  config.py          # constants (CDP host/port, timeouts/retries, default paths, off‑screen bounds)
-  cdp_ws.py          # minimal WebSocket + CDP JSON‑RPC client (stdlib only)
+  config.py          # constants (CDP host/port, timeouts/retries, default paths, off-screen bounds)
+  cdp_ws.py          # minimal WebSocket + CDP JSON-RPC client (stdlib only)
+  i18n.py            # jednoduchá i18n vrstva (EN default, SK preklady)
   session_manager.py # save_session() / restore_session(no_flash) + retries/backoff + logging
-  os_helpers.py      # per‑OS dialogs/notifications (macOS via osascript), open‑file helper
-  logger.py          # JSON‑lines logger to ~/BraveSessionKeeper/logs/brave-keeper.log
+  os_helpers.py      # per-OS dialogs/notifications (macOS via osascript), open-file helper
+  logger.py          # JSON-lines logger to ~/BraveSessionKeeper/logs/brave-keeper.log
+  theme.py           # Matrix Dark Forest dizajn tokeny (dark/light)
   tray_app.py        # tray UI (pystray): Launch CDP, Quick Save/Restore, Save/Restore (macOS), Open Log
 scripts/
   build_mac.sh       # PyInstaller app bundle (uv-provisioned Python, icon PNG→ICNS, LSUIElement to hide Dock)
@@ -53,9 +55,10 @@ AGENTS.md            # this file (EN)
 - `CDP_RPC_TIMEOUT=3.0`
 - `ATTACH_BACKOFF_MS=int(os.environ.get("BSK_ATTACH_MS", "20"))`
 - `MAX_RETRIES=3`, `RETRY_BACKOFF_MS_BASE=50`
+- `LANGUAGE=os.environ.get("BSK_LANG","en")` (fallback v i18n)
 - `DEFAULT_SESSIONS_DIR=~/BraveSessionKeeper/sessions`
 - `LOG_FILE=~/BraveSessionKeeper/logs/brave-keeper.log`
-- Off‑screen staging: `OFFSCREEN_LEFT=-50000`, `OFFSCREEN_TOP=-50000`, `OFFSCREEN_W/H=100`
+- Off-screen staging: `OFFSCREEN_LEFT=-50000`, `OFFSCREEN_TOP=-50000`, `OFFSCREEN_W/H=100`
 
 ---
 
@@ -157,6 +160,7 @@ AGENTS.md            # this file (EN)
 ## 12) Conventions
 
 - Comments in **Slovak**, user docs in **English**.
+- UI dizajn referencie: `docs/theme.md` + `app/theme.py` (Matrix Dark Forest, dark/light toggle).
 - Standard lib only for CDP client.
 - **Conventional Commits**:
   - `feat(logging): add JSON-line logger`

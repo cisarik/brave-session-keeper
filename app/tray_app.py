@@ -10,9 +10,11 @@ from . import config
 from .session_manager import save_session, restore_session
 from .os_helpers import is_macos, macos_choose_open_json, macos_choose_save_json, macos_display_notification, open_file_in_os
 from .logger import log, log_platform_info
+from .i18n import t
 
 ICON_PATH = os.path.join(os.path.dirname(__file__), "icon.png")
 ICON = Image.open(ICON_PATH)
+APP_TITLE = t("app.title")
 
 def brave_command(cdp_port: int):
     """Vráti príkaz (list) na spustenie Brave s --remote-debugging-port."""
@@ -30,26 +32,28 @@ def ensure_sessions_dir():
     os.makedirs(config.DEFAULT_SESSIONS_DIR, exist_ok=True)
     return config.DEFAULT_SESSIONS_DIR
 
-def notify(title, msg):
-    """Jednoduchá notifikácia per OS."""
+def notify(title_key: str, body_key: str, **context):
+    """Jednoduchá notifikácia per OS (preklady podľa aktuálneho jazyka)."""
+    title = t(title_key, **context)
+    message = t(body_key, **context)
     if is_macos():
-        macos_display_notification(title, msg)
+        macos_display_notification(title, message)
     else:
-        print(f"[{title}] {msg}")
+        print(f"[{title}] {message}")
 
 # ---------- Actions ----------
 
 def action_show_version(icon, item):
     log_platform_info()
-    notify("Brave Session Keeper", "Platform info logged.")
+    notify("notify.info.title", "notify.platform_info.body")
 
 def action_launch_brave(icon, item):
     try:
         cmd = brave_command(config.CDP_PORT)
         subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        notify("Brave Session Keeper", f"Brave spustený s CDP na porte {config.CDP_PORT}.")
+        notify("notify.info.title", "notify.launch_success.body", port=config.CDP_PORT)
     except Exception as e:
-        notify("Chyba", f"Spustenie Brave zlyhalo: {e}")
+        notify("notify.error.title", "notify.launch_failed.body", error=str(e))
         log("error", "launch_brave failed", error=str(e))
 
 def _quick_save_worker(path):
@@ -59,10 +63,17 @@ def _quick_save_worker(path):
         windows_count = summary.get("windows_count", 0)
         tabs_count = summary.get("tabs_count", 0)
         elapsed_ms = summary.get("elapsed_ms")
-        extra = f", {elapsed_ms} ms" if elapsed_ms is not None else ""
-        notify("Session uložená", f"Okná: {windows_count}, karty: {tabs_count}{extra} -> {result.get('path', path)}")
+        duration = f", {elapsed_ms} ms" if elapsed_ms is not None else ""
+        notify(
+            "notify.session_saved.title",
+            "notify.session_saved.body",
+            windows=windows_count,
+            tabs=tabs_count,
+            duration=duration,
+            path=result.get("path", path),
+        )
     except Exception as e:
-        notify("Chyba", f"Uloženie zlyhalo: {e}")
+        notify("notify.error.title", "notify.save_failed.body", error=str(e))
         log("error", "quick_save failed", error=str(e))
 
 def _quick_restore_worker(path):
@@ -73,12 +84,18 @@ def _quick_restore_worker(path):
             windows_count = summary.get("windows_count", 0)
             tabs_count = summary.get("tabs_count", 0)
             elapsed_ms = summary.get("elapsed_ms")
-            extra = f", {elapsed_ms} ms" if elapsed_ms is not None else ""
-            notify("Obnova", f"Okná: {windows_count}, karty: {tabs_count}{extra}")
+            duration = f", {elapsed_ms} ms" if elapsed_ms is not None else ""
+            notify(
+                "notify.restore_done.title",
+                "notify.restore_done.body",
+                windows=windows_count,
+                tabs=tabs_count,
+                duration=duration,
+            )
         else:
-            notify("Obnova", "Nepodarilo sa.")
+            notify("notify.error.title", "notify.restore_failed_generic.body")
     except Exception as e:
-        notify("Chyba", f"Obnova zlyhala: {e}")
+        notify("notify.error.title", "notify.restore_failed.body", error=str(e))
         log("error", "quick_restore failed", error=str(e))
 
 def action_quick_save(icon, item):
@@ -101,7 +118,7 @@ def action_save_session(icon, item):
             return
         threading.Thread(target=_quick_save_worker, args=(path,), daemon=True).start()
     else:
-        notify("Info", "Interactive Save zatiaľ iba na macOS – použijem Quick Save.")
+        notify("notify.info.title", "notify.interactive_save_unavailable.body")
         action_quick_save(icon, item)
 
 def action_restore_session(icon, item):
@@ -113,7 +130,7 @@ def action_restore_session(icon, item):
             return
         threading.Thread(target=_quick_restore_worker, args=(path,), daemon=True).start()
     else:
-        notify("Info", "Interactive Restore zatiaľ iba na macOS – použijem Quick Restore.")
+        notify("notify.info.title", "notify.interactive_restore_unavailable.body")
         action_quick_restore(icon, item)
 
 def action_open_log(icon, item):
@@ -123,16 +140,16 @@ def run_tray():
     log("info", "tray.start")
     log_platform_info()
     menu = Menu(
-        Item("Show Version Info", action_show_version),
-        Item("Spustiť Brave s CDP", action_launch_brave),
-        Item("Quick Save (default)", action_quick_save),
-        Item("Quick Restore (last)", action_quick_restore),
-        Item("Uložiť session…", action_save_session),
-        Item("Obnoviť session…", action_restore_session),
-        Item("Open Log File", action_open_log),
-        Item("Ukončiť", lambda icon, item: icon.stop())
+        Item(t("menu.show_version"), action_show_version),
+        Item(t("menu.launch_brave"), action_launch_brave),
+        Item(t("menu.quick_save"), action_quick_save),
+        Item(t("menu.quick_restore"), action_quick_restore),
+        Item(t("menu.save"), action_save_session),
+        Item(t("menu.restore"), action_restore_session),
+        Item(t("menu.open_log"), action_open_log),
+        Item(t("menu.quit"), lambda icon, item: icon.stop())
     )
-    icon = pystray.Icon("BraveSessionKeeper", ICON, "Brave Session Keeper", menu)
+    icon = pystray.Icon("BraveSessionKeeper", ICON, APP_TITLE, menu)
     icon.run()
 
 if __name__ == "__main__":

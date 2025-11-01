@@ -34,6 +34,9 @@ def _expand(path: str) -> str:
 CDP_HOST = os.environ.get("BSK_HOST", "127.0.0.1")
 CDP_PORT = _int_env("BSK_PORT", 9222)
 
+# Jazyk (default angličtina)
+LANGUAGE = os.environ.get("BSK_LANG", "en").strip().lower() or "en"
+
 CDP_RPC_TIMEOUT = _float_env("BSK_RPC_TIMEOUT", 3.0)
 
 ATTACH_BACKOFF_MS = _int_env("BSK_ATTACH_MS", 20)

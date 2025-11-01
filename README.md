@@ -12,6 +12,7 @@ Native session restore doesn’t reliably place windows back to their exact coor
 - **Cross‑platform:** macOS (primary), Linux/Windows (Quick Save/Restore works now; OS pickers coming).
 - **Tray app:** Launch Brave w/ CDP, Quick Save, Quick Restore, Save/Restore (macOS), Open Log File.
 - **Robustness:** JSON‑line logging, timeouts, retries with backoff, tiny sleeps around attach/eval/detach.
+- **Localization:** English by default with Slovak translation (`BSK_LANG=sk`), reusable for future UI.
 - **Privacy‑friendly:** Only talks to local CDP (`127.0.0.1:<port>`). Session files are local JSON.
 
 ## How it works
@@ -85,6 +86,7 @@ Native session restore doesn’t reliably place windows back to their exact coor
 
 ## Configuration
 - CDP host/port: `app/config.py` → `CDP_HOST`, `CDP_PORT` (default `127.0.0.1:9222`).
+- Interface language: `BSK_LANG` env var (`en` default, `sk` available).
 - RPC timeout: `CDP_RPC_TIMEOUT` (default 3.0s).
 - Retry/backoff: `MAX_RETRIES=3`, `RETRY_BACKOFF_MS_BASE=50`.
 - Attach micro‑sleep: `ATTACH_BACKOFF_MS` (default 20ms) or env var `BSK_ATTACH_MS` (int ms).
@@ -104,6 +106,9 @@ Native session restore doesn’t reliably place windows back to their exact coor
 - **macOS crash in older builds:** `macOS 26 (2600) required...` came from GUI/Tk calls in worker threads. v0.2.1 uses AppleScript dialogs on the main tray thread.
 - **Freeze on Save:** too many pages open; v0.2.1 adds timeouts, retries and micro-sleeps. Reduce tabs or increase `BSK_ATTACH_MS` if needed.
 - **PyInstaller says "Python was built without a shared library":** ensure `uv` installed a framework-enabled Python via `uv python install 3.10` before running `scripts/build_mac.sh`.
+
+## Design Reference
+- The Matrix Dark Forest visual system (colors, typography, tab layout) lives in [docs/theme.md](docs/theme.md) with matching tokens in `app/theme.py`.
 
 ## JSON Schema
 ```json
