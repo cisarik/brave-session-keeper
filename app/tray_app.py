@@ -15,7 +15,7 @@ ICON_PATH = os.path.join(os.path.dirname(__file__), "icon.png")
 ICON = Image.open(ICON_PATH)
 
 def brave_command(cdp_port: int):
-    \"\"\"Vráti príkaz (list) na spustenie Brave s --remote-debugging-port.\"\"\"
+    """Vráti príkaz (list) na spustenie Brave s --remote-debugging-port."""
     sysname = platform.system().lower()
     if sysname == "darwin":
         path = "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser"
@@ -31,7 +31,7 @@ def ensure_sessions_dir():
     return config.DEFAULT_SESSIONS_DIR
 
 def notify(title, msg):
-    \"\"\"Jednoduchá notifikácia per OS.\"\"\"
+    """Jednoduchá notifikácia per OS."""
     if is_macos():
         macos_display_notification(title, msg)
     else:
@@ -92,7 +92,7 @@ def action_quick_restore(icon, item):
     threading.Thread(target=_quick_restore_worker, args=(path,), daemon=True).start()
 
 def action_save_session(icon, item):
-    \"\"\"Interaktívne uloženie (macOS: osascript dialóg; iné OS: fallback Quick Save).\"\"\"
+    """Interaktívne uloženie (macOS: osascript dialóg; iné OS: fallback Quick Save)."""
     ensure_sessions_dir()
     if is_macos():
         default_path = os.path.join(config.DEFAULT_SESSIONS_DIR, "brave_session.json")
@@ -105,7 +105,7 @@ def action_save_session(icon, item):
         action_quick_save(icon, item)
 
 def action_restore_session(icon, item):
-    \"\"\"Interaktívna obnova (macOS: osascript dialóg; iné OS: Quick Restore).\"\"\"
+    """Interaktívna obnova (macOS: osascript dialóg; iné OS: Quick Restore)."""
     ensure_sessions_dir()
     if is_macos():
         path = macos_choose_open_json(config.DEFAULT_SESSIONS_DIR)
