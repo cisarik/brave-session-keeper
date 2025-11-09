@@ -50,3 +50,41 @@ OFFSCREEN_LEFT = -50000
 OFFSCREEN_TOP = -50000
 OFFSCREEN_W = 100
 OFFSCREEN_H = 100
+
+
+def get_endpoints():
+    """Vráti zoznam (host, port) CDP endpointov.
+
+    Preferuje env premenné:
+      - BSK_ENDPOINTS: CSV vo formáte "host:port,host:port" alebo zmiešané s portami
+      - BSK_PORTS: CSV portov, použije sa CDP_HOST
+    Inak vráti default (CDP_HOST, CDP_PORT).
+    """
+    raw_eps = os.environ.get("BSK_ENDPOINTS", "").strip()
+    if raw_eps:
+        out = []
+        for item in (p.strip() for p in raw_eps.split(",") if p.strip()):
+            if ":" in item:
+                host, port_s = item.split(":", 1)
+                try:
+                    out.append((host.strip() or CDP_HOST, int(port_s)))
+                except ValueError:
+                    continue
+            else:
+                try:
+                    out.append((CDP_HOST, int(item)))
+                except ValueError:
+                    continue
+        if out:
+            return out
+    raw_ports = os.environ.get("BSK_PORTS", "").strip()
+    if raw_ports:
+        out = []
+        for p in (x.strip() for x in raw_ports.split(",") if x.strip()):
+            try:
+                out.append((CDP_HOST, int(p)))
+            except ValueError:
+                continue
+        if out:
+            return out
+    return [(CDP_HOST, CDP_PORT)]

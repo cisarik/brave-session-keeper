@@ -87,6 +87,7 @@ Native session restore doesn’t reliably place windows back to their exact coor
 
 ## Configuration
 - CDP host/port: `app/config.py` → `CDP_HOST`, `CDP_PORT` (default `127.0.0.1:9222`).
+- Multiple Brave processes (multi‑CDP): set `BSK_PORTS` (e.g. `9222,9223`) or `BSK_ENDPOINTS` (e.g. `127.0.0.1:9222,127.0.0.1:9223`). The saver tags each window with its source endpoint and the restorer connects to each endpoint accordingly.
 - Interface language: `BSK_LANG` env var (`en` default, `sk` available).
 - RPC timeout: `CDP_RPC_TIMEOUT` (default 3.0s).
 - Retry/backoff: `MAX_RETRIES=3`, `RETRY_BACKOFF_MS_BASE=50`.
@@ -99,8 +100,10 @@ Native session restore doesn’t reliably place windows back to their exact coor
 
 ## Limitations
 - Z‑order and macOS Spaces aren’t controlled by CDP.
+- Linux virtual desktops/workspaces aren’t controlled by CDP. On KDE Wayland, use KWin “Window Rules” to pin a given Brave instance to a specific virtual desktop/screen. Running separate Brave processes per workspace helps combine with rules.
 - Only `http(s)` tabs are saved (ignores `chrome://`, `brave://`, `about:blank`).
 - Background windows’ active tab is inferred best‑effort.
+- On Wayland, some compositors may ignore explicit pixel positions. If you need exact placement, consider running Brave under XWayland (e.g., `--ozone-platform=x11`) or rely on KWin rules for screen/desktop placement.
 
 ## Troubleshooting
 - **Check CDP availability:** open `http://127.0.0.1:9222/json/version` in a browser; should show `webSocketDebuggerUrl`.
@@ -115,11 +118,31 @@ Native session restore doesn’t reliably place windows back to their exact coor
 ```json
 {
   "createdAt": 1730486400,
-  "windows": [{"bounds":{"left":100,"top":80,"width":1600,"height":900,"windowState":"normal"},
+  "windows": [{"browser":{"host":"127.0.0.1","port":9222},
+               "bounds":{"left":100,"top":80,"width":1600,"height":900,"windowState":"normal"},
                "tabs":[{"url":"https://example.com","title":"Example"}],
                "activeTabIndex":1}]
 }
 ```
+
+Notes:
+- The `browser` object on each window is optional and added when saving from multiple endpoints; older files without it still restore (defaulting to the configured CDP host/port).
+
+## Multi‑process example (Linux/KDE)
+Launch two Brave instances with separate profiles and ports, then let the app save/restore across both by exporting `BSK_PORTS`:
+
+```bash
+# Workspace 1
+brave --user-data-dir=$HOME/.config/BraveWS1 --remote-debugging-port=9222 &
+
+# Workspace 2
+brave --user-data-dir=$HOME/.config/BraveWS2 --remote-debugging-port=9223 &
+
+export BSK_PORTS=9222,9223
+./scripts/run_dev_linux.sh
+```
+
+Tip (KDE Wayland): set KWin Window Rules to place each instance to a specific virtual desktop/screen so restored windows land on the intended workspace.
 
 ## License
 MIT — see [LICENSE](LICENSE).
